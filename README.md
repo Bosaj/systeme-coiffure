@@ -2,7 +2,7 @@
 
 > Pick a haircut that suits your face, preview it, and send a clear brief straight to your barber.
 
-**Status:** pre-alpha scaffold (no code yet). **Feasibility rating:** 3/10 as a new idea — previews are crowded; the barber workflow is the differentiator.
+**Status:** active implementation (`v0.1`–`v0.2` & `v0.4` dashboard/booking complete in `src/index.mjs` & `web/index.html`; live AI diffusion preview & Twilio WhatsApp API pending external credentials). **Feasibility rating:** 3/10 as a new idea — previews are crowded; the barber workflow is the differentiator.
 **Idea:** #05 in the owner's ideas backlog. **Author:** Oussama Elhadji (`@Bosaj`) <oussousselhadji@gmail.com>.
 
 ---
@@ -55,8 +55,14 @@ This repo is a **scaffold**: README + standard files, no implementation yet. If 
 ## Getting started
 
 ```bash
-# nothing to run yet — this is a scaffold.
+npm test
+npm run build
 ```
+
+### Implemented Modules (`src/index.mjs` & `web/index.html`)
+- `analyzeFaceShape` & `recommendHaircuts` — Landmark face-shape geometry classifier (`oval`, `round`, `square`, `heart`, `diamond`, `oblong`) + texture/density catalog recommender.
+- `createBarberCardBrief` & `decodeBarberCardShareToken` — Shareable structured Barber Card brief specifying exact clipper guards, fade height, top length mm, and neckline.
+- `BarbershopService` & `LOCALIZATION` — Conflict-free chair reservation engine with French / Moroccan Darija (`ary`) / English labels and client visit history dashboard store.
 
 ## 📄 License
 **Proprietary & Commercial Software License** — All Rights Reserved © 2026 Oussama Elhadji (`@Bosaj`) <[oussousselhadji@gmail.com](mailto:oussousselhadji@gmail.com)>.
