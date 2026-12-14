@@ -1,12 +1,13 @@
 {
   "name": "systeme-coiffure",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Face-shape haircut recommender, shareable Barber Card briefs, Darija/French barbershop reservation system, and barber client history dashboard.",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "build": "node scripts/build-check.mjs"
+    "build": "node scripts/build-check.mjs",
+    "site": "node scripts/build-site.mjs"
   },
   "author": "Oussama Elhadji (@Bosaj) <oussousselhadji@gmail.com>",
   "license": "SEE LICENSE IN LICENSE"
