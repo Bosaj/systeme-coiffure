@@ -2,7 +2,7 @@
 
 > Pick a haircut that suits your face, preview it, and send a clear brief straight to your barber.
 
-**Status:** active implementation (`v0.1`–`v0.2` & `v0.4` dashboard/booking complete in `src/index.mjs` & `web/index.html`; live AI diffusion preview & Twilio WhatsApp API pending external credentials). **Feasibility rating:** 3/10 as a new idea — previews are crowded; the barber workflow is the differentiator.
+**Status:** live at **[systeme-coiffure.vercel.app](https://systeme-coiffure.vercel.app)** (v0.4): haircut suggestions by face shape and hair type, and a shareable Barber Card. Chair booking exists in the engine (`BarbershopService`) but has no server yet, so it is not on the site. AI previews and WhatsApp are not built. **Feasibility rating:** 3/10 as a new idea — previews are crowded; the barber workflow is the differentiator.
 **Idea:** #05 in the owner's ideas backlog. **Author:** Oussama Elhadji (`@Bosaj`) <oussousselhadji@gmail.com>.
 
 ---
@@ -45,19 +45,30 @@ Many apps already generate hairstyle previews. The unmet part is the client-barb
 
 ## For LLM agents & contributors continuing this project
 
-This repo is a **scaffold**: README + standard files, no implementation yet. If you are an AI agent asked to "continue developing", read this section first.
+The engine and the public web page exist (see "Use it" below). If you are an AI agent asked to "continue developing", read this section first.
 
 - Validate with 5 barbers in Oujda before building the preview: the brief alone may be the product.
 - Photos are biometric data: process in the browser where possible and never keep them without consent.
 
 **Ground rules:** keep this README in sync with reality as you build; prefer forking/reusing the bases above over greenfield code; write tests for anything correctness-critical; never commit secrets (see `.gitignore`); follow Conventional Commits (see `CONTRIBUTING.md`).
 
+## Use it
+
+Open **https://systeme-coiffure.vercel.app** (French, Darija or English):
+
+1. Pick your face shape, or measure four widths and lengths in cm and let `analyzeFaceShape` find it. Choose hair texture and density.
+2. Tap a suggested cut; it fills the Barber Card (guards, fade height, length on top, neckline). Adjust anything and add your name, beard blend and notes.
+3. Copy or share the link, or print the card. The card is stored inside the link (`#card=…`, base64url JSON), so nothing goes to a server. Opening the link shows the barber a clean card.
+
 ## Getting started
 
 ```bash
-npm test
-npm run build
+npm test          # engine + web tests
+npm run build     # repository build check
+npm run site      # builds the static site into dist/ (what Vercel serves)
 ```
+
+Preview locally: `npm run site && npx serve dist`.
 
 ### Implemented Modules (`src/index.mjs` & `web/index.html`)
 - `analyzeFaceShape` & `recommendHaircuts` — Landmark face-shape geometry classifier (`oval`, `round`, `square`, `heart`, `diamond`, `oblong`) + texture/density catalog recommender.

@@ -3,42 +3,125 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Système Coiffure — Barber Card & Réservation (FR / Darija)</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 24px; background: #faf8f5; color: #18181b; }
-    .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); max-width: 960px; margin: 0 auto; }
-    .card { background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 20px; }
-    label { display: block; margin-top: 10px; font-size: 13px; font-weight: 600; }
-    select, input, button { width: 100%; padding: 8px 10px; margin-top: 4px; border-radius: 8px; border: 1px solid #d4d4d8; box-sizing: border-box; }
-    button { background: #18181b; color: #fff; font-weight: 600; cursor: pointer; margin-top: 16px; }
-  </style>
+  <title>Système Coiffure — Barber Card</title>
+  <meta name="description" content="Trouve une coupe qui va à ton visage et envoie une fiche claire à ton coiffeur : sabots, dégradé, longueur, nuque." />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="grid">
-    <section class="card">
+  <header>
+    <div class="brand">
       <h1>Système Coiffure</h1>
-      <label>Langue / اللغة
-        <select id="locale">
-          <option value="fr">Français</option>
-          <option value="ary">Darija (الدارجة)</option>
-        </select>
-      </label>
-      <label>Sabots tondeuse
-        <input id="guards" type="text" value="#1 (3mm) -> #2 (6mm)" />
-      </label>
-      <label>Hauteur du dégradé
-        <select id="fade">
-          <option value="low">Low Fade</option>
-          <option value="mid" selected>Mid Drop Fade</option>
-          <option value="high">High Skin Fade</option>
-        </select>
-      </label>
-      <button id="book-btn">Réserver mon fauteuil</button>
-    </section>
+      <p data-i18n="tagline"></p>
+    </div>
+    <label class="lang"><span data-i18n="language"></span>
+      <select id="locale">
+        <option value="fr">Français</option>
+        <option value="ary">Darija</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+  </header>
+
+  <main id="builder">
     <section class="card">
-      <h2>Barber Card</h2>
-      <pre id="card-preview">Sabots: #1 (3mm) -> #2 (6mm) | Dégradé: mid</pre>
+      <h2 data-i18n="step1"></h2>
+      <label><span data-i18n="faceShape"></span>
+        <select id="face-shape">
+          <option value="oval" data-i18n="shape_oval"></option>
+          <option value="round" data-i18n="shape_round"></option>
+          <option value="square" data-i18n="shape_square"></option>
+          <option value="oblong" data-i18n="shape_oblong"></option>
+          <option value="heart" data-i18n="shape_heart"></option>
+          <option value="diamond" data-i18n="shape_diamond"></option>
+        </select>
+      </label>
+      <details id="measure">
+        <summary data-i18n="measureToggle"></summary>
+        <p class="hint" data-i18n="measureHint"></p>
+        <div class="two">
+          <label><span data-i18n="m_forehead"></span><input id="m-forehead" type="number" min="1" step="0.1" inputmode="decimal" /></label>
+          <label><span data-i18n="m_cheek"></span><input id="m-cheek" type="number" min="1" step="0.1" inputmode="decimal" /></label>
+          <label><span data-i18n="m_jaw"></span><input id="m-jaw" type="number" min="1" step="0.1" inputmode="decimal" /></label>
+          <label><span data-i18n="m_length"></span><input id="m-length" type="number" min="1" step="0.1" inputmode="decimal" /></label>
+        </div>
+        <button type="button" id="measure-btn" data-i18n="measureBtn"></button>
+        <p id="measure-result" class="hint" aria-live="polite"></p>
+      </details>
+      <div class="two">
+        <label><span data-i18n="texture"></span>
+          <select id="texture">
+            <option value="straight" data-i18n="tex_straight"></option>
+            <option value="wavy" data-i18n="tex_wavy"></option>
+            <option value="curly" data-i18n="tex_curly"></option>
+            <option value="coily" data-i18n="tex_coily"></option>
+          </select>
+        </label>
+        <label><span data-i18n="density"></span>
+          <select id="density">
+            <option value="fine" data-i18n="den_fine"></option>
+            <option value="medium" data-i18n="den_medium" selected></option>
+            <option value="thick" data-i18n="den_thick"></option>
+          </select>
+        </label>
+      </div>
+      <h3 data-i18n="suggestions"></h3>
+      <div id="recs" class="recs"></div>
     </section>
-  </div>
+
+    <section class="card">
+      <h2 data-i18n="step2"></h2>
+      <label><span data-i18n="name"></span><input id="client-name" type="text" maxlength="60" autocomplete="given-name" /></label>
+      <label><span data-i18n="style"></span><select id="style-id"></select></label>
+      <label><span id="guard-label"></span><input id="guards" type="text" maxlength="80" /></label>
+      <div class="two">
+        <label><span id="fade-label"></span>
+          <select id="fade">
+            <option value="low-taper">Low taper</option>
+            <option value="low">Low fade</option>
+            <option value="mid">Mid fade</option>
+            <option value="high">High fade</option>
+          </select>
+        </label>
+        <label><span data-i18n="top"></span><input id="top" type="number" min="0" max="300" step="1" /></label>
+        <label><span id="neck-label"></span>
+          <select id="neckline">
+            <option value="tapered">Tapered</option>
+            <option value="natural-taper">Natural taper</option>
+            <option value="blocked-soft">Blocked (soft)</option>
+            <option value="skin-blended">Skin blended</option>
+          </select>
+        </label>
+        <label><span data-i18n="beard"></span><input id="beard" type="number" min="0" max="50" step="0.5" /></label>
+      </div>
+      <label><span data-i18n="notes"></span><textarea id="notes" rows="3" maxlength="300"></textarea></label>
+      <p id="form-error" class="error" role="alert"></p>
+    </section>
+
+    <section class="card preview-wrap">
+      <h2 data-i18n="step3"></h2>
+      <div id="preview"></div>
+      <div class="actions">
+        <button type="button" id="copy-btn" class="primary" data-i18n="copy"></button>
+        <button type="button" id="share-btn" data-i18n="share" hidden></button>
+        <button type="button" id="print-btn" data-i18n="print"></button>
+      </div>
+      <p id="copy-status" class="hint" aria-live="polite"></p>
+      <p class="hint" data-i18n="privacy"></p>
+    </section>
+  </main>
+
+  <main id="viewer" hidden>
+    <section class="card preview-wrap">
+      <h2 data-i18n="viewerTitle"></h2>
+      <div id="viewer-card"></div>
+      <div class="actions">
+        <button type="button" id="viewer-print" data-i18n="print"></button>
+        <a class="button primary" href="./" data-i18n="makeOwn"></a>
+      </div>
+    </section>
+  </main>
+
+  <footer><span data-i18n="footer"></span></footer>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

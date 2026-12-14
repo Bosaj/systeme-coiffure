@@ -54,6 +54,23 @@ export const HAIRSTYLE_CATALOG = Object.freeze([
   },
 ]);
 
+// Public site that opens shared Barber Cards (vercel.json deploys web/ there).
+export const DEFAULT_SHARE_BASE = "https://systeme-coiffure.vercel.app/";
+
+// base64url helpers that work in Node and in browsers (no Buffer needed).
+export function toBase64Url(text) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+export function fromBase64Url(token) {
+  const b64 = token.replace(/-/g, "+").replace(/_/g, "/");
+  const bin = atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4));
+  return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+}
+
 export const LOCALIZATION = Object.freeze({
   fr: {
     bookButton: "Réserver mon fauteuil",
@@ -145,6 +162,7 @@ export function createBarberCardBrief({
   neckline,
   beardBlendMm = null,
   notes = "",
+  shareBase = DEFAULT_SHARE_BASE,
 }) {
   if (!clientName || !clientName.trim()) {
     throw new Error("clientName is required.");
@@ -165,17 +183,18 @@ export function createBarberCardBrief({
     beardBlendMm,
     notes: notes.trim(),
   };
-  const encoded = Buffer.from(JSON.stringify(brief), "utf8").toString("base64url");
+  const encoded = toBase64Url(JSON.stringify(brief));
   return {
     brief,
-    shareUrl: `https://coiffure.bosaj.dev/brief#${encoded}`,
+    shareUrl: `${shareBase}#card=${encoded}`,
     encodedToken: encoded,
   };
 }
 
 export function decodeBarberCardShareToken(tokenOrUrl) {
-  const token = tokenOrUrl.includes("#") ? tokenOrUrl.split("#").pop() : tokenOrUrl;
-  const raw = Buffer.from(token, "base64url").toString("utf8");
+  let token = tokenOrUrl.includes("#") ? tokenOrUrl.split("#").pop() : tokenOrUrl;
+  if (token.startsWith("card=")) token = token.slice(5);
+  const raw = fromBase64Url(token);
   const parsed = JSON.parse(raw);
   if (!parsed || !parsed.styleId || !parsed.clientName) {
     throw new Error("Invalid Barber Card share token.");
