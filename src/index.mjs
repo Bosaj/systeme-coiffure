@@ -143,6 +143,75 @@ export function analyzeFaceShape(metrics) {
   };
 }
 
+// Face scan: MediaPipe Face Landmarker points -> the four measurements above.
+// The mesh stops at the upper forehead and its widths sit on the face surface, so raw
+// mesh ratios differ from tape measurements. We scale them so MediaPipe's own canonical
+// (average) face mesh reads as a typical oval: length/width 1.38, forehead/jaw 1.05,
+// cheek/jaw 1.08. That is a calibration to one reference face, not to a dataset.
+export const FACE_MESH_POINTS = Object.freeze({
+  noseTip: 1, foreheadTop: 10, chin: 152,
+  cheekLeft: 234, cheekRight: 454, jawLeft: 58, jawRight: 288, foreheadLeft: 54, foreheadRight: 284,
+});
+
+// MediaPipe canonical face mesh (geometry_pipeline_metadata in face_landmarker.task), x and y.
+export const CANONICAL_FACE = Object.freeze({
+  1: [0, -1.1269], 10: [0, 8.2618], 152: [0, -9.4034], 234: [-7.6642, 0.6731], 454: [7.6642, 0.6731],
+  58: [-6.7197, -4.7886], 288: [6.7197, -4.7886], 54: [-6.2793, 6.6154], 284: [6.2793, 6.6154],
+});
+
+const TARGET_OVAL = Object.freeze({ lengthToWidth: 1.38, foreheadToJaw: 1.05, cheekToJaw: 1.08 });
+
+function rawMeshMetrics(at) {
+  const P = FACE_MESH_POINTS;
+  const d = (a, b) => Math.hypot(at(a)[0] - at(b)[0], at(a)[1] - at(b)[1]);
+  return {
+    cheekboneWidth: d(P.cheekLeft, P.cheekRight),
+    jawWidth: d(P.jawLeft, P.jawRight),
+    foreheadWidth: d(P.foreheadLeft, P.foreheadRight),
+    faceLength: d(P.foreheadTop, P.chin),
+  };
+}
+
+export const MESH_CALIBRATION = (() => {
+  const c = rawMeshMetrics((i) => CANONICAL_FACE[i]);
+  const jaw = (c.cheekboneWidth / c.jawWidth) / TARGET_OVAL.cheekToJaw;
+  return Object.freeze({
+    faceLength: (TARGET_OVAL.lengthToWidth * c.cheekboneWidth) / c.faceLength,
+    jawWidth: jaw,
+    foreheadWidth: (TARGET_OVAL.foreheadToJaw * c.jawWidth * jaw) / c.foreheadWidth,
+  });
+})();
+
+/**
+ * landmarks: MediaPipe normalized points [{x, y}] (468 or 478); width/height: image size in px.
+ * Returns { metrics, turn } where turn is how far the head is turned (0 = straight on).
+ */
+export function metricsFromLandmarks(landmarks, width = 1, height = 1) {
+  if (!Array.isArray(landmarks) || landmarks.length < 468) throw new Error("Expected MediaPipe face landmarks (468 points).");
+  if (!(width > 0 && height > 0)) throw new Error("Image size must be positive.");
+  const at = (i) => [landmarks[i].x * width, landmarks[i].y * height];
+  const raw = rawMeshMetrics(at);
+  const P = FACE_MESH_POINTS;
+  const left = Math.hypot(at(P.noseTip)[0] - at(P.cheekLeft)[0], at(P.noseTip)[1] - at(P.cheekLeft)[1]);
+  const right = Math.hypot(at(P.noseTip)[0] - at(P.cheekRight)[0], at(P.noseTip)[1] - at(P.cheekRight)[1]);
+  return {
+    metrics: {
+      cheekboneWidth: raw.cheekboneWidth,
+      jawWidth: raw.jawWidth * MESH_CALIBRATION.jawWidth,
+      foreheadWidth: raw.foreheadWidth * MESH_CALIBRATION.foreheadWidth,
+      faceLength: raw.faceLength * MESH_CALIBRATION.faceLength,
+    },
+    turn: Number((Math.abs(left - right) / (left + right)).toFixed(3)),
+  };
+}
+
+// Averages several frames' metrics (a short camera burst) into one measurement.
+export function averageMetrics(list) {
+  if (!list.length) throw new Error("No face measurements to average.");
+  const keys = ["cheekboneWidth", "foreheadWidth", "jawWidth", "faceLength"];
+  return Object.fromEntries(keys.map((k) => [k, list.reduce((a, m) => a + m[k], 0) / list.length]));
+}
+
 /**
  * Recommends matching haircuts by analyzed face shape + hair texture + density.
  */

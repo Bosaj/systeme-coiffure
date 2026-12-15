@@ -4,6 +4,17 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-15
+### Added
+- Face scan on the camera or a photo with MediaPipe Face Landmarker (vendored, runs in the browser; nothing uploaded). `metricsFromLandmarks`, `averageMetrics`, `MESH_CALIBRATION` and `CANONICAL_FACE` in the engine turn the face mesh into the four measurements `analyzeFaceShape` takes; the measured lines are drawn on the picture.
+- Drawn face-shape picker and a drawing of each haircut (front view with its fade height) in the suggestions and on the Barber Card (`web/drawings.js`).
+- Logo, favicons (SVG, ICO, PNG) and a web app manifest.
+- Scan texts in Arabic, French, Darija and English.
+
+### Changed
+- `scripts/build-site.mjs` copies `web/` with its folders (vendor and model).
+- Content-Security-Policy allows WebAssembly and the camera for this site only.
+
 ## [0.5.0] - 2026-12-15
 ### Added
 - Arabic (right to left) on the site and in the engine's `LOCALIZATION`, beside French, Darija and English. On a first visit the site follows the browser's language.

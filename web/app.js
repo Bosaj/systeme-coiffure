@@ -9,6 +9,7 @@ import {
   recommendHaircuts,
 } from './engine.mjs';
 import { UI } from './i18n.js';
+import { faceShapeIcon, haircutDrawing } from './drawings.js';
 
 const $ = (s) => document.querySelector(s);
 let locale = null;
@@ -23,6 +24,8 @@ if (!UI[locale]) {
   locale = UI[nav] ? nav : 'fr';
 }
 let lastUrl = '';
+let scanState = null; // { key } or { shape } so the line can be shown again in a new language
+const SHAPES = ['oval', 'round', 'square', 'oblong', 'heart', 'diamond'];
 let userPickedStyle = false;
 
 const t = (key) => UI[locale][key] ?? UI.fr[key] ?? key;
@@ -43,6 +46,69 @@ function applyLocale() {
   for (const o of $('#fade').options) o.textContent = label('fade', o.value);
   for (const o of $('#neckline').options) o.textContent = label('neck', o.value);
   for (const o of $('#style-id').options) o.textContent = label('style', o.value, o.textContent);
+  $('#shape-grid').setAttribute('aria-label', t('faceShape'));
+  renderShapeGrid();
+  showScanState();
+}
+
+function renderShapeGrid() {
+  const current = $('#face-shape').value;
+  $('#shape-grid').replaceChildren(...SHAPES.map((shape) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'shape-btn';
+    b.setAttribute('aria-pressed', String(shape === current));
+    const name = document.createElement('span');
+    name.textContent = t(`shape_${shape}`);
+    b.append(faceShapeIcon(shape), name);
+    b.addEventListener('click', () => pickShape(shape));
+    return b;
+  }));
+}
+
+function pickShape(shape) {
+  $('#face-shape').value = shape;
+  userPickedStyle = false;
+  renderShapeGrid();
+  renderRecs();
+  renderPreview();
+}
+
+function showScanState() {
+  const out = $('#scan-status');
+  if (!scanState) { out.textContent = ''; return; }
+  out.textContent = scanState.shape ? UI[locale].scanDone(t(`shape_${scanState.shape}`)) : t(`sc_${scanState.key}`);
+}
+
+function setScan(state) {
+  scanState = state;
+  showScanState();
+}
+
+async function runScan(kind, file) {
+  const { scanCamera, scanPhoto } = await import('./scan.js');
+  $('#scan-view').hidden = false;
+  const video = $('#scan-video');
+  const canvas = $('#scan-canvas');
+  video.hidden = kind !== 'camera';
+  canvas.hidden = kind === 'camera';
+  $('#scan-camera').disabled = true;
+  try {
+    const status = (key) => setScan({ key });
+    const res = kind === 'camera' ? await scanCamera(video, canvas, status) : await scanPhoto(file, canvas, status);
+    if (res.error) {
+      setScan({ key: res.error });
+    } else {
+      setScan({ shape: res.shape });
+      pickShape(res.shape);
+    }
+  } catch (e) {
+    setScan({ key: e && e.name === 'NotAllowedError' ? 'denied' : 'failed' });
+  } finally {
+    video.hidden = true;
+    canvas.hidden = false;
+    $('#scan-camera').disabled = false;
+  }
 }
 
 function fillStyleOptions() {
@@ -91,7 +157,9 @@ function renderRecs() {
     name.textContent = label('style', r.id, r.name);
     const small = document.createElement('small');
     small.textContent = `${r.defaultGuardSides} · ${label('fade', r.fadeHeight)} · ${r.topLengthMm} mm`;
-    b.append(name, small);
+    const text = document.createElement('span');
+    text.append(name, small);
+    b.append(haircutDrawing(r, label('style', r.id, r.name)), text);
     b.addEventListener('click', () => {
       userPickedStyle = true;
       setStyleFields(r.id);
@@ -126,7 +194,14 @@ function cardElement(brief) {
     dd.textContent = String(v);
     dl.append(dt, dd);
   }
-  wrap.append(h, st, dl);
+  const style = HAIRSTYLE_CATALOG.find((x) => x.id === brief.styleId);
+  const body = document.createElement('div');
+  body.className = 'card-body';
+  const info = document.createElement('div');
+  info.append(st, dl);
+  body.append(info);
+  if (style) body.append(haircutDrawing({ ...style, fadeHeight: brief.fadeHeight || style.fadeHeight }, label('style', style.id, style.name)));
+  wrap.append(h, body);
   if (brief.notes) {
     const n = document.createElement('div');
     n.className = 'notes';
@@ -236,11 +311,8 @@ $('#measure-btn').addEventListener('click', () => {
       jawWidth: Number($('#m-jaw').value),
       faceLength: Number($('#m-length').value),
     });
-    $('#face-shape').value = res.shape;
     out.textContent = UI[locale].measureDone(t(`shape_${res.shape}`));
-    userPickedStyle = false;
-    renderRecs();
-    renderPreview();
+    pickShape(res.shape);
   } catch {
     out.textContent = t('measureError');
   }
@@ -261,6 +333,12 @@ if (navigator.share) {
   });
 }
 $('#print-btn').addEventListener('click', () => window.print());
+$('#scan-camera').addEventListener('click', () => runScan('camera'));
+$('#scan-photo').addEventListener('change', (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (f) runScan('photo', f);
+  e.target.value = '';
+});
 $('#viewer-print').addEventListener('click', () => window.print());
 window.addEventListener('hashchange', route);
 

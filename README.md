@@ -2,7 +2,7 @@
 
 > Pick a haircut that suits your face, preview it, and send a clear brief straight to your barber.
 
-**Status:** live at **[systeme-coiffure.vercel.app](https://systeme-coiffure.vercel.app)** (v0.4): haircut suggestions by face shape and hair type, and a shareable Barber Card. Chair booking exists in the engine (`BarbershopService`) but has no server yet, so it is not on the site. AI previews and WhatsApp are not built. **Feasibility rating:** 3/10 as a new idea — previews are crowded; the barber workflow is the differentiator.
+**Status:** live at **[systeme-coiffure.vercel.app](https://systeme-coiffure.vercel.app)** (v0.6): an on-device face scan that finds your face shape, drawn haircut suggestions by face shape and hair type, and a shareable Barber Card. Chair booking exists in the engine (`BarbershopService`) but has no server yet, so it is not on the site. Photo-real AI previews of a cut on your own face and WhatsApp are not built. **Feasibility rating:** 3/10 as a new idea — previews are crowded; the barber workflow is the differentiator.
 **Idea:** #05 in the owner's ideas backlog. **Author:** Oussama Elhadji (`@Bosaj`) <oussousselhadji@gmail.com>.
 
 ---
@@ -56,9 +56,15 @@ The engine and the public web page exist (see "Use it" below). If you are an AI 
 
 Open **https://systeme-coiffure.vercel.app** (Arabic, French, Darija or English; Arabic is right to left, and the browser remembers the choice):
 
-1. Pick your face shape, or measure four widths and lengths in cm and let `analyzeFaceShape` find it. Choose hair texture and density.
+1. Scan your face with the camera or a photo, tap your face shape in the drawn picker, or measure four widths and lengths in cm and let `analyzeFaceShape` find it. Choose hair texture and density.
 2. Tap a suggested cut; it fills the Barber Card (guards, fade height, length on top, neckline). Adjust anything and add your name, beard blend and notes.
 3. Copy or share the link, or print the card. The card is stored inside the link (`#card=…`, base64url JSON), so nothing goes to a server. Opening the link shows the barber a clean card.
+
+### Face scan
+
+"Scan my face" uses Google's open MediaPipe Face Landmarker (Apache 2.0, served from this site, `web/vendor/mediapipe` and `web/models`) on the camera or on a photo you pick. It measures the forehead, cheekbones, jaw and face length from the face mesh, draws those lines on the picture, and passes them to `analyzeFaceShape`. The picture stays in the browser and is never uploaded or kept. Mesh measurements are scaled so MediaPipe's own canonical face reads as a typical oval (`MESH_CALIBRATION` in `src/index.mjs`): this is a calibration to one reference face, not to a dataset, so the page calls the result an estimate you can change. A turned head is rejected, because it narrows one side of the face.
+
+The face-shape icons and haircut pictures are simple drawings made for this project (`web/drawings.js`), so no photos need a licence. The logo and icons are `web/logo.svg`, `favicon.svg`, `favicon.ico` and the PNGs, with `manifest.webmanifest` so the site can be added to a phone's home screen.
 
 ## Getting started
 

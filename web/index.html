@@ -5,13 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Système Coiffure — Barber Card</title>
   <meta name="description" content="Trouve une coupe qui va à ton visage et envoie une fiche claire à ton coiffeur : sabots, dégradé, longueur, nuque." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon.ico" sizes="48x48" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0f6b3a" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header>
     <div class="brand">
+      <img class="logo" src="logo.svg" alt="" width="48" height="48" />
+      <div>
       <h1>Système Coiffure</h1>
       <p data-i18n="tagline"></p>
+      </div>
     </div>
     <label class="lang"><span data-i18n="language"></span>
       <select id="locale">
@@ -26,7 +34,29 @@
   <main id="builder">
     <section class="card">
       <h2 data-i18n="step1"></h2>
-      <label><span data-i18n="faceShape"></span>
+      <div class="scan">
+        <h3 data-i18n="scanTitle"></h3>
+        <p class="hint" data-i18n="scanHint"></p>
+        <div class="actions">
+          <button type="button" id="scan-camera" class="primary" data-i18n="useCamera"></button>
+          <label class="button file-button"><span data-i18n="usePhoto"></span><input id="scan-photo" type="file" accept="image/*" /></label>
+        </div>
+        <div class="scan-view" id="scan-view" hidden>
+          <video id="scan-video" playsinline muted></video>
+          <canvas id="scan-canvas"></canvas>
+          <ul class="scan-legend">
+            <li><span class="dot forehead"></span><span data-i18n="m_forehead"></span></li>
+            <li><span class="dot cheek"></span><span data-i18n="m_cheek"></span></li>
+            <li><span class="dot jaw"></span><span data-i18n="m_jaw"></span></li>
+            <li><span class="dot length"></span><span data-i18n="m_length"></span></li>
+          </ul>
+        </div>
+        <p id="scan-status" class="scan-status" role="status" aria-live="polite"></p>
+        <p class="hint" data-i18n="scanPrivacy"></p>
+      </div>
+      <h3 data-i18n="shapePick"></h3>
+      <div id="shape-grid" class="shape-grid" role="group"></div>
+      <label hidden><span data-i18n="faceShape"></span>
         <select id="face-shape">
           <option value="oval" data-i18n="shape_oval"></option>
           <option value="round" data-i18n="shape_round"></option>
