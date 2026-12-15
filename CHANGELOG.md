@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-15
+### Added
+- Arabic (right to left) on the site and in the engine's `LOCALIZATION`, beside French, Darija and English. On a first visit the site follows the browser's language.
+- Style names, fade heights and necklines are now shown in the chosen language on the page and on the Barber Card (the engine and share links keep their own values).
+- Page texts moved to `web/i18n.js`; a test fails if a language is missing a text.
+
 ## [0.4.0] - 2026-12-14
 ### Added
 - Working web page (live at https://systeme-coiffure.vercel.app) in French, Darija and English: face-shape picker or measurement helper, haircut suggestions, Barber Card editor with live preview, copy / share / print, and a read-only card view for links.

@@ -39,3 +39,16 @@ test("site build copies the page and the engine", () => {
     assert.ok(fs.existsSync(`dist/${f}`), f);
   }
 });
+
+test("the site has the same texts in Arabic, French, Darija and English", async () => {
+  execFileSync(process.execPath, ["scripts/build-site.mjs"], { stdio: "ignore" });
+  const { UI } = await import(new URL("../dist/i18n.js", import.meta.url));
+  const keys = (o) => Object.keys(o).sort();
+  for (const loc of ["ar", "ary", "en"]) assert.deepEqual(keys(UI[loc]), keys(UI.fr), loc);
+  for (const loc of ["ar", "fr", "ary", "en"]) assert.match(UI[loc].measureDone("X"), /X/);
+});
+
+test("the engine has Arabic labels for every French one", async () => {
+  const { LOCALIZATION } = await import("../src/index.mjs");
+  assert.deepEqual(Object.keys(LOCALIZATION.ar).sort(), Object.keys(LOCALIZATION.fr).sort());
+});

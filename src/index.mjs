@@ -86,6 +86,13 @@ export const LOCALIZATION = Object.freeze({
     guardLabel: "Noumrou dyal tondeuse",
     statusConfirmed: "L'maw3id m2akked",
   },
+  ar: {
+    bookButton: "احجز كرسيك",
+    fadeLabel: "ارتفاع التدريج",
+    guardLabel: "أرقام أمشاط ماكينة الحلاقة",
+    necklineLabel: "خط الرقبة",
+    statusConfirmed: "تم تأكيد الموعد",
+  },
   en: {
     bookButton: "Reserve Chair",
     fadeLabel: "Fade Height",
