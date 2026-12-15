@@ -35,8 +35,40 @@ summary { cursor: pointer; font-size: 13px; font-weight: 600; }
 .barber-card dd { margin: 0; font-weight: 600; }
 .barber-card .notes { margin-top: 10px; font-size: 14px; white-space: pre-wrap; }
 footer { text-align: center; color: var(--muted); font-size: 12px; padding: 8px 20px 28px; }
+/* Brand, scan and pictures */
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo { width: 48px; height: 48px; border-radius: 12px; flex: none; }
+.scan { border: 1px solid var(--line); border-radius: 12px; padding: 4px 14px 10px; margin-top: 10px; background: #fffdf8; }
+.scan h3 { margin-top: 10px; }
+.file-button { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-top: 5px; }
+.file-button input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
+.scan-view { margin-top: 10px; }
+.scan-view video, .scan-view canvas { width: 100%; border-radius: 10px; background: #000; display: block; }
+.scan-view video { transform: scaleX(-1); }
+.scan-view [hidden] { display: none; }
+.scan-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; padding: 0; margin: 8px 0 0; font-size: 12.5px; }
+.scan-legend li { display: flex; align-items: center; gap: 6px; }
+.dot { width: 12px; height: 4px; border-radius: 2px; display: inline-block; }
+.dot.forehead { background: #2563eb; } .dot.cheek { background: #f4a100; } .dot.jaw { background: #0f6b3a; } .dot.length { background: #c1272d; }
+.scan-status { font-weight: 600; font-size: 14px; min-height: 1em; }
+.shape-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.shape-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; margin: 0; background: #fff; font-weight: 500; font-size: 13px; }
+.shape-btn[aria-pressed=true] { border-color: var(--gold); box-shadow: 0 0 0 2px #fde68a; }
+.shape-icon { width: 34px; height: 46px; }
+.shape-outline { fill: #f3e8d8; stroke: var(--text); stroke-width: 2.5; }
+.rec { display: flex; gap: 12px; align-items: center; }
+.cut-drawing { width: 84px; height: 84px; flex: none; }
+.cut-drawing .skin { fill: #e8c5a2; stroke: #a47551; stroke-width: 1.5; }
+.cut-drawing .feature { fill: none; stroke: #6b4a30; stroke-width: 2; stroke-linecap: round; }
+.cut-drawing .hair-stop { stop-color: #2b2118; }
+.cut-drawing .curl { stroke: #1a130d; stroke-width: 1; }
+.cut-drawing .hair-stroke { fill: none; stroke: #2b2118; stroke-width: 4; stroke-linejoin: round; }
+.cut-drawing .part-line { fill: none; stroke: #e8c5a2; stroke-width: 2; }
+.card-body { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; }
+.card-body .cut-drawing { width: 110px; height: 110px; }
 @media (max-width: 520px) { .two { grid-template-columns: 1fr; } }
 @media print {
+  .scan, .shape-grid, #shape-grid + label { display: none !important; }
   header .lang, footer, .actions, .hint, #builder > section:not(.preview-wrap), #viewer h2 { display: none !important; }
   body { background: #fff; }
   main { display: block; padding: 0; }
