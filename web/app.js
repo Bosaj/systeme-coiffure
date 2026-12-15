@@ -8,115 +8,31 @@ import {
   decodeBarberCardShareToken,
   recommendHaircuts,
 } from './engine.mjs';
-
-const UI = {
-  fr: {
-    tagline: 'Trouve une coupe qui va à ton visage et montre une fiche claire à ton coiffeur.',
-    language: 'Langue',
-    step1: '1. Ton visage et tes cheveux',
-    faceShape: 'Forme du visage',
-    shape_oval: 'Ovale', shape_round: 'Rond', shape_square: 'Carré', shape_oblong: 'Allongé', shape_heart: 'Cœur', shape_diamond: 'Diamant',
-    measureToggle: 'Je ne sais pas : mesurer mon visage',
-    measureHint: 'Avec un mètre ruban ou sur une photo de face, en cm. Seules les proportions comptent.',
-    m_forehead: 'Largeur du front', m_cheek: 'Largeur aux pommettes', m_jaw: 'Largeur de la mâchoire', m_length: 'Longueur (front → menton)',
-    measureBtn: 'Trouver ma forme',
-    measureError: 'Remplis les quatre mesures avec des nombres positifs.',
-    measureDone: (s) => `Forme trouvée : ${s}. Elle est sélectionnée ci-dessus.`,
-    texture: 'Texture', tex_straight: 'Lisses', tex_wavy: 'Ondulés', tex_curly: 'Bouclés', tex_coily: 'Crépus',
-    density: 'Densité', den_fine: 'Fins', den_medium: 'Moyens', den_thick: 'Épais',
-    suggestions: 'Coupes conseillées',
-    noExact: 'Aucune coupe ne correspond à tout ; voici celles qui vont à ta texture.',
-    step2: '2. Ta fiche pour le coiffeur',
-    name: 'Prénom', style: 'Coupe', top: 'Longueur dessus (mm)', beard: 'Barbe, dégradé (mm)', notes: 'Remarques',
-    nameRequired: 'Ajoute ton prénom pour créer la fiche.',
-    step3: '3. Partage-la',
-    copy: 'Copier le lien', share: 'Partager', print: 'Imprimer / PDF',
-    copied: 'Lien copié. Envoie-le à ton coiffeur.',
-    copyFail: 'Copie impossible ici ; sélectionne le lien ci-dessous.',
-    privacy: 'La fiche est rangée dans le lien lui-même : rien n’est envoyé à un serveur.',
-    viewerTitle: 'Fiche coiffeur',
-    makeOwn: 'Créer ma fiche',
-    badLink: 'Ce lien de fiche est incomplet ou abîmé.',
-    card_guards: 'Sabots', card_fade: 'Dégradé', card_top: 'Dessus', card_neck: 'Nuque', card_beard: 'Barbe',
-    footer: 'Système Coiffure · fiche gratuite, sans compte',
-  },
-  en: {
-    tagline: 'Find a cut that suits your face and show your barber a clear brief.',
-    language: 'Language',
-    step1: '1. Your face and hair',
-    faceShape: 'Face shape',
-    shape_oval: 'Oval', shape_round: 'Round', shape_square: 'Square', shape_oblong: 'Oblong', shape_heart: 'Heart', shape_diamond: 'Diamond',
-    measureToggle: 'Not sure? Measure your face',
-    measureHint: 'Use a tape measure or a front photo, in cm. Only the proportions matter.',
-    m_forehead: 'Forehead width', m_cheek: 'Cheekbone width', m_jaw: 'Jaw width', m_length: 'Face length (hairline → chin)',
-    measureBtn: 'Find my face shape',
-    measureError: 'Fill in all four measurements with positive numbers.',
-    measureDone: (s) => `Your face shape: ${s}. It is now selected above.`,
-    texture: 'Texture', tex_straight: 'Straight', tex_wavy: 'Wavy', tex_curly: 'Curly', tex_coily: 'Coily',
-    density: 'Density', den_fine: 'Fine', den_medium: 'Medium', den_thick: 'Thick',
-    suggestions: 'Suggested cuts',
-    noExact: 'No cut matches everything, so these are the ones that suit your texture.',
-    step2: '2. Your brief for the barber',
-    name: 'First name', style: 'Cut', top: 'Length on top (mm)', beard: 'Beard blend (mm)', notes: 'Notes',
-    nameRequired: 'Add your first name to make the card.',
-    step3: '3. Share it',
-    copy: 'Copy link', share: 'Share', print: 'Print / PDF',
-    copied: 'Link copied. Send it to your barber.',
-    copyFail: 'Copy is blocked here; select the link below instead.',
-    privacy: 'The card lives inside the link itself: nothing is sent to a server.',
-    viewerTitle: 'Barber card',
-    makeOwn: 'Make my own card',
-    badLink: 'This card link is incomplete or damaged.',
-    card_guards: 'Guards', card_fade: 'Fade', card_top: 'Top', card_neck: 'Neckline', card_beard: 'Beard',
-    footer: 'Système Coiffure · free brief, no account',
-  },
-  ary: {
-    tagline: 'Lqa l7assana li katji m3a wjhek, w werri l l7essan fiche wad7a.',
-    language: 'Lougha',
-    step1: '1. Wjhek w cha3rek',
-    faceShape: 'Chkel dyal lwjeh',
-    shape_oval: 'Ovale', shape_round: 'Mdewwer', shape_square: 'Mrebba3', shape_oblong: 'Twil', shape_heart: 'Bhal l9elb', shape_diamond: 'Diamant',
-    measureToggle: 'Ma3reftich? 9is wjhek',
-    measureHint: 'B mètre wla 3la tswira mn l9eddam, b cm. Ghir n-nisba li kat7seb.',
-    m_forehead: '3erd dyal jbha', m_cheek: '3erd f l7nak', m_jaw: '3erd dyal lfekk', m_length: 'Tol dyal lwjeh (jbha → dqen)',
-    measureBtn: 'Lqa chkel dyali',
-    measureError: '3emmer l-9yasat l-reb3a b ar9am kbar mn 0.',
-    measureDone: (s) => `Chkel dyalek: ${s}. Rah t-khtar lfo9.`,
-    texture: 'Nou3 dyal cha3r', tex_straight: 'Mselleg', tex_wavy: 'Mmowwej', tex_curly: 'Mberrem', tex_coily: 'Kerch',
-    density: 'Ktafa', den_fine: 'Rqi9', den_medium: 'Mtwesset', den_thick: 'Ktif',
-    suggestions: '7assanat mzyanin lik',
-    noExact: 'Ma kayna 7tta wa7da kat-tabe9 kolchi; hado li katjiw m3a cha3rek.',
-    step2: '2. Fiche dyalek l l7essan',
-    name: 'Smiya', style: '7assana', top: 'Tol lfo9 (mm)', beard: 'Le7ya, dégradé (mm)', notes: 'Mola7adat',
-    nameRequired: 'Zid smiytek bach tsayeb l-fiche.',
-    step3: '3. Sifetha',
-    copy: 'Copier le lien', share: 'Partager', print: 'Imprimer / PDF',
-    copied: 'Lien t-copia. Sifto l l7essan dyalek.',
-    copyFail: 'Copie ma khdamach hna; khtar l-lien lte7t.',
-    privacy: 'L-fiche m7touta f l-lien raso: walou ma kaytsifet l chi serveur.',
-    viewerTitle: 'Fiche dyal l7essan',
-    makeOwn: 'Sayeb fiche dyali',
-    badLink: 'Had l-lien na9es wla mkhser.',
-    card_guards: LOCALIZATION.ary.guardLabel, card_fade: LOCALIZATION.ary.fadeLabel, card_top: 'Lfo9', card_neck: LOCALIZATION.ary.necklineLabel, card_beard: 'Le7ya',
-    footer: 'Système Coiffure · fiche bla flouss, bla compte',
-  },
-};
+import { UI } from './i18n.js';
 
 const $ = (s) => document.querySelector(s);
-let locale = 'fr';
+let locale = null;
 try {
-  locale = localStorage.getItem('coiffure-locale') || 'fr';
+  locale = localStorage.getItem('coiffure-locale');
 } catch {
-  locale = 'fr';
+  locale = null;
 }
-if (!UI[locale]) locale = 'fr';
+if (!UI[locale]) {
+  // First visit: follow the browser's language when it is one we have, else French.
+  const nav = ((typeof navigator !== 'undefined' && navigator.language) || 'fr').slice(0, 2).toLowerCase();
+  locale = UI[nav] ? nav : 'fr';
+}
 let lastUrl = '';
 let userPickedStyle = false;
 
 const t = (key) => UI[locale][key] ?? UI.fr[key] ?? key;
+const keyOf = (prefix, value) => `${prefix}_${String(value).replace(/-/g, '_')}`;
+// Catalog names and option values are shown in the chosen language; the engine keeps its own.
+const label = (prefix, value, fallback) => UI[locale][keyOf(prefix, value)] ?? fallback ?? value;
 
 function applyLocale() {
   document.documentElement.lang = locale === 'ary' ? 'ar-MA' : locale;
+  document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
   $('#locale').value = locale;
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     el.textContent = t(el.dataset.i18n);
@@ -124,6 +40,9 @@ function applyLocale() {
   $('#guard-label').textContent = LOCALIZATION[locale].guardLabel;
   $('#fade-label').textContent = LOCALIZATION[locale].fadeLabel;
   $('#neck-label').textContent = LOCALIZATION[locale].necklineLabel;
+  for (const o of $('#fade').options) o.textContent = label('fade', o.value);
+  for (const o of $('#neckline').options) o.textContent = label('neck', o.value);
+  for (const o of $('#style-id').options) o.textContent = label('style', o.value, o.textContent);
 }
 
 function fillStyleOptions() {
@@ -132,7 +51,7 @@ function fillStyleOptions() {
     ...HAIRSTYLE_CATALOG.map((s) => {
       const o = document.createElement('option');
       o.value = s.id;
-      o.textContent = s.name;
+      o.textContent = label('style', s.id, s.name);
       return o;
     }),
   );
@@ -169,9 +88,9 @@ function renderRecs() {
     b.className = 'rec';
     b.setAttribute('aria-pressed', String($('#style-id').value === r.id));
     const name = document.createElement('b');
-    name.textContent = r.name;
+    name.textContent = label('style', r.id, r.name);
     const small = document.createElement('small');
-    small.textContent = `${r.defaultGuardSides} · ${r.fadeHeight} · ${r.topLengthMm} mm`;
+    small.textContent = `${r.defaultGuardSides} · ${label('fade', r.fadeHeight)} · ${r.topLengthMm} mm`;
     b.append(name, small);
     b.addEventListener('click', () => {
       userPickedStyle = true;
@@ -190,13 +109,13 @@ function cardElement(brief) {
   h.textContent = brief.clientName;
   const st = document.createElement('div');
   st.className = 'style';
-  st.textContent = brief.styleName;
+  st.textContent = label('style', brief.styleId, brief.styleName);
   const dl = document.createElement('dl');
   const rows = [
     ['card_guards', brief.guardSides],
-    ['card_fade', brief.fadeHeight],
+    ['card_fade', brief.fadeHeight ? label('fade', brief.fadeHeight) : ''],
     ['card_top', brief.topLengthMm != null && brief.topLengthMm !== '' ? `${brief.topLengthMm} mm` : ''],
-    ['card_neck', brief.neckline],
+    ['card_neck', brief.neckline ? label('neck', brief.neckline) : ''],
     ['card_beard', brief.beardBlendMm != null ? `${brief.beardBlendMm} mm` : ''],
   ];
   for (const [k, v] of rows) {

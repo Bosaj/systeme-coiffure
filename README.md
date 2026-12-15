@@ -54,7 +54,7 @@ The engine and the public web page exist (see "Use it" below). If you are an AI 
 
 ## Use it
 
-Open **https://systeme-coiffure.vercel.app** (French, Darija or English):
+Open **https://systeme-coiffure.vercel.app** (Arabic, French, Darija or English; Arabic is right to left, and the browser remembers the choice):
 
 1. Pick your face shape, or measure four widths and lengths in cm and let `analyzeFaceShape` find it. Choose hair texture and density.
 2. Tap a suggested cut; it fills the Barber Card (guards, fade height, length on top, neckline). Adjust anything and add your name, beard blend and notes.
@@ -73,7 +73,7 @@ Preview locally: `npm run site && npx serve dist`.
 ### Implemented Modules (`src/index.mjs` & `web/index.html`)
 - `analyzeFaceShape` & `recommendHaircuts` — Landmark face-shape geometry classifier (`oval`, `round`, `square`, `heart`, `diamond`, `oblong`) + texture/density catalog recommender.
 - `createBarberCardBrief` & `decodeBarberCardShareToken` — Shareable structured Barber Card brief specifying exact clipper guards, fade height, top length mm, and neckline.
-- `BarbershopService` & `LOCALIZATION` — Conflict-free chair reservation engine with French / Moroccan Darija (`ary`) / English labels and client visit history dashboard store.
+- `BarbershopService` & `LOCALIZATION` — Conflict-free chair reservation engine with Arabic (`ar`) / French / Moroccan Darija (`ary`) / English labels and client visit history dashboard store.
 
 ## 📄 License
 **Proprietary & Commercial Software License** — All Rights Reserved © 2026 Oussama Elhadji (`@Bosaj`) <[oussousselhadji@gmail.com](mailto:oussousselhadji@gmail.com)>.

@@ -21,7 +21,7 @@ summary { cursor: pointer; font-size: 13px; font-weight: 600; }
 .hint { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
 .error { color: #b91c1c; font-size: 13px; min-height: 1em; }
 .recs { display: grid; gap: 8px; }
-.rec { text-align: left; border: 1px solid var(--line); background: #fff; padding: 10px 12px; border-radius: 10px; font-weight: 500; }
+.rec { text-align: start; border: 1px solid var(--line); background: #fff; padding: 10px 12px; border-radius: 10px; font-weight: 500; }
 .rec b { display: block; }
 .rec small { color: var(--muted); }
 .rec[aria-pressed=true] { border-color: var(--gold); box-shadow: 0 0 0 2px #fde68a; }
@@ -42,3 +42,5 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 8px 
   main { display: block; padding: 0; }
   .card { border: 0; padding: 0; }
 }
+
+[dir="rtl"] body { font-family: system-ui, "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif; }
